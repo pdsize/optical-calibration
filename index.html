@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>@pdsize/optical-calibration — Interactive Pinhole &amp; ANSI Z80.1 Error Budget Simulator</title>
+  <style>
+    :root { --bg: #f6f9fc; --card: #fff; --ink: #102a43; --muted: #486581; --accent: #0b6fa4; --border: #d9e2ec; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+    main { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+    h1 { margin: 0 0 8px; font-size: 1.75rem; }
+    p.lead { margin: 0 0 20px; color: var(--muted); }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; font-weight: 600; }
+    input[type="range"], select { width: 100%; }
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 16px; }
+    .metric { background: #f0f7fb; border: 1px solid #cce3f0; border-radius: 10px; padding: 12px; }
+    .metric small { display: block; color: var(--muted); font-size: 0.78rem; }
+    .metric strong { font-size: 1.25rem; color: var(--ink); }
+    code { background: #e8f1f8; padding: 1px 5px; border-radius: 4px; }
+    footer { font-size: 0.85rem; color: var(--muted); margin-top: 24px; }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>@pdsize/optical-calibration</h1>
+    <p class="lead">Interactive pinhole card-width budget, parallel-card Z-parallax proof, near-screen convergence bias, and ANSI Z80.1 horizontal prism cliff simulator (zero dependencies, pure analytical optics).</p>
+
+    <section class="panel">
+      <div class="grid">
+        <label>Camera Preset
+          <select id="cam">
+            <option value="1280,65">720p Laptop Webcam (65° HFOV)</option>
+            <option value="1920,70" selected>1080p Webcam (70° HFOV)</option>
+            <option value="1920,78">1080p Wide Webcam (78° HFOV)</option>
+            <option value="3024,54">12MP Phone Portrait (54° HFOV)</option>
+          </select>
+        </label>
+        <label>Camera Distance D: <span id="d-val">55 cm</span>
+          <input id="dist" type="range" min="15" max="80" step="1" value="55">
+        </label>
+        <label>Card Z-Offset &Delta; (Z_card &minus; D): <span id="z-val">-15 mm</span>
+          <input id="zoff" type="range" min="-25" max="25" step="1" value="-15">
+        </label>
+        <label>Sphere Power |SPH|: <span id="s-val">4.00 D</span>
+          <input id="sph" type="range" min="0" max="12" step="0.25" value="4">
+        </label>
+      </div>
+
+      <div class="metrics" id="out"></div>
+      <p id="proof" style="margin: 14px 0 0; font-size: 0.9rem; color: var(--muted);"></p>
+    </section>
+
+    <footer>
+      Extracted from <a href="https://pdsize.com/">PDSize (pdsize.com)</a> · <a href="https://pdsize.com/methodology/">Calibration Methodology</a> · <a href="https://github.com/pdsize/optical-calibration">GitHub Source</a> · MIT License.
+    </footer>
+  </main>
+  <script type="module">
+    const CARD_W = 85.6, CARD_H = 53.98, TRUE_PD = 64.0;
+    const $ = (id) => document.getElementById(id);
+    function update() {
+      const [W, fov] = $('cam').value.split(',').map(Number);
+      const D = Number($('dist').value) * 10;
+      const z = Number($('zoff').value);
+      const sph = Number($('sph').value);
+      $('d-val').textContent = `${(D / 10).toFixed(0)} cm`;
+      $('z-val').textContent = `${z >= 0 ? '+' : ''}${z} mm`;
+      $('s-val').textContent = `${sph.toFixed(2)} D`;
+      const f = W / (2 * Math.tan((fov / 2) * Math.PI / 180));
+      const cardPx = (f * CARD_W) / D;
+      const zCardPx = (f * CARD_W) / (D + z);
+      const zCardH = (f * CARD_H) / (D + z);
+      const mmPerPx = CARD_W / cardPx;
+      const zErr = TRUE_PD * (z / D);
+      const convErr = (TRUE_PD * D) / (D + 27) - TRUE_PD;
+      const tolMm = sph === 0 ? 2.5 : Math.min(2.5, 6.7 / sph);
+      const prism1mm = sph / 10;
+      $('out').innerHTML = [
+        ['Projected Card Width', `${cardPx.toFixed(1)} px (${mmPerPx.toFixed(2)} mm/px)`],
+        ['Z-Parallax Error (64 mm PD)', `${zErr >= 0 ? '+' : ''}${zErr.toFixed(2)} mm`],
+        ['If Eyes Fixate Screen (D)', `${convErr.toFixed(2)} mm`],
+        ['ANSI Z80.1 Max Total PD Error', `±${tolMm.toFixed(2)} mm (${prism1mm.toFixed(2)} Δ/mm)`],
+      ].map(([k, v]) => `<div class="metric"><small>${k}</small><strong>${v}</strong></div>`).join('');
+      $('proof').innerHTML = `Parallel-card aspect ratio at Z = ${((D + z) / 10).toFixed(1)} cm: <code>${zCardPx.toFixed(2)} / ${zCardH.toFixed(2)} = ${(zCardPx / zCardH).toFixed(6)}</code> (identical to ISO ID-1 <code>${(CARD_W / CARD_H).toFixed(6)}</code> — proving 2D aspect ratio detects card tilt, not forehead-vs-cornea Z-offset).`;
+    }
+    for (const id of ['cam', 'dist', 'zoff', 'sph']) $(id).addEventListener('input', update);
+    update();
+  </script>
+</body>
+</html>
