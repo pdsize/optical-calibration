@@ -33,8 +33,8 @@ $$\frac{w_{\text{px}}}{h_{\text{px}}} = \frac{f \cdot 85.60 / (D + \Delta)}{f \c
 
 2D aspect-ratio and opposite-edge checks detect **card tilt / foreshortening**, never axial depth separation $\Delta$. Mitigating Z-parallax requires increasing viewing distance $D$ (since relative error is $\Delta / D$) and holding the card coplanar with the pupil plane (e.g., under the nose rather than pressed onto forehead skin).
 
-### 3. The ANSI Z80.1 Prism Tolerance Cliff (Prentice's Rule)
-A `2.0 mm` total PD error does not affect all prescriptions equally. By Prentice's Rule ($\Delta = \frac{c_{\text{mm}} \cdot |F|}{10}$) against the ANSI Z80.1 horizontal imbalance limit (`<= 0.67 Δ`, or `±2.5 mm` cap at lower powers):
+### 3. Prentice's Rule Prism Sensitivity vs. ANSI Z80.1 Mounted-Pair Tolerances
+A `2.0 mm` total PD error does not affect all prescriptions equally. By Prentice's Rule ($\Delta = \frac{c_{\text{mm}} \cdot |F|}{10}$), the table below shows induced horizontal prism per `1 mm` symmetric total PD shift alongside the offset reaching a `0.67 Δ` single-vision prism benchmark (capped at `±2.50 mm` for illustration). Note that mounted-pair ANSI Z80.1-2020 §6 (superseded by ANSI Z80.1-2025) applies `<= 0.67 Δ` through `±2.75 D` and `<= ±2.5 mm` from specified distance PD above `±2.75 D` for single vision (`<= 1.0 mm` from monocular PD above `±3.375 D` for progressives). For oblique astigmatism, use `prenticeMatrixTabo()` in `dispensing-geometry.ts` to compute exact 2x2 horizontal and cross-vertical prism components.
 
 | Sphere Power `|SPH|` | Induced Horizontal Prism per `1 mm` Total PD Shift | Max Allowable Total PD Error (`<= 0.67 Δ`) | Risk Tier |
 |---:|---:|---:|---|
@@ -62,6 +62,7 @@ Open `index.html` locally — or try the [live browser simulator](https://pdsize
 - **`pinhole.ts`**: `focalLengthPx`, `projectedCardWidthPx`, `requiredDistanceMmForCardPx`, `pixelQuantizationBudget`, `COMMON_CAMERA_PROFILES`
 - **`parallax-and-convergence.ts`**: `projectParallelCardAtDepth`, `zParallaxEstimatedPdMm`, `convergenceNarrowingMm`, `yawForeshorteningErrorMm`
 - **`ansi-z80-prentice.ts`**: `prenticePrismDiopters`, `ansiHorizontalPdTolerance`, `sphericalLensProfile`, `roundMonocularHalfMm`, `COMMON_LENS_MATERIALS`
+- **`dispensing-geometry.ts`**: `calculateMinimumBlankSize` (inward/outward & monocular OD/OS MBS), `prenticeMatrixTabo` (exact 2x2 TABO power matrix with oblique cylinder cross-prism), `transposeSpectacleRx` (integer quarter-diopter `+CYL <-> -CYL`), `progressiveVerticalMargin` (`FH - minFH` & `B - FH` headroom)
 
 ## Scope Note
 

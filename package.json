@@ -1,6 +1,6 @@
 {
   "name": "@pdsize/optical-calibration",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Zero-dependency optical geometry, pinhole card-width budgeting, Z-axis parallax proofs, convergence bias modeling, and ANSI Z80.1 / Prentice's Rule prism tolerance primitives for browser PD measurement.",
   "license": "MIT",
   "type": "module",
@@ -23,7 +23,8 @@
     ".": "./src/index.ts",
     "./pinhole": "./src/pinhole.ts",
     "./parallax-and-convergence": "./src/parallax-and-convergence.ts",
-    "./ansi-z80-prentice": "./src/ansi-z80-prentice.ts"
+    "./ansi-z80-prentice": "./src/ansi-z80-prentice.ts",
+    "./dispensing-geometry": "./src/dispensing-geometry.ts"
   },
   "scripts": {
     "test": "node --test tests/*.test.ts",
