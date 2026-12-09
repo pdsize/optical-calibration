@@ -37,7 +37,7 @@ export function calculateMinimumBlankSize(params: {
   }
   const minEd = b !== undefined ? Math.max(a, b) : a;
   if (ed < minEd - 1e-6) throw new RangeError('ED cannot be smaller than max(A, B)');
-  if (b !== undefined && ed > Math.hypot(a, b) + 0.5) {
+  if (b !== undefined && ed > Math.hypot(a, b) + 1e-6) {
     throw new RangeError('ED cannot exceed frame boxing diagonal sqrt(A^2 + B^2)');
   }
 
@@ -144,12 +144,15 @@ export interface TransposedSpectacleRx {
  * Exact quarter-diopter spectacle cylinder transposition (+CYL <-> -CYL).
  * Spectacle notation only (not contact lens or vertex-compensated conversion).
  */
-export function transposeSpectacleRx(sphereD: number, cylinderD = 0, axisDeg?: number | null): TransposedSpectacleRx {
+export function transposeSpectacleRx(sphereD: number, cylinderD = 0, axisDeg?: number | null, maxMeridianD = 30): TransposedSpectacleRx {
   if (!Number.isFinite(sphereD) || !Number.isFinite(cylinderD)) throw new RangeError('Power must be finite');
   const s4 = Math.round(sphereD * 4);
   const c4 = Math.round(cylinderD * 4);
   if (Math.abs(sphereD * 4 - s4) > 1e-6 || Math.abs(cylinderD * 4 - c4) > 1e-6) {
     throw new RangeError('Powers must be in 0.25 D steps');
+  }
+  if (Math.abs(s4) > maxMeridianD * 4 || Math.abs(c4) > 40 || Math.abs(s4 + c4) > maxMeridianD * 4) {
+    throw new RangeError('Both principal meridians must stay within ±maxMeridianD and |CYL| <= 10 D');
   }
   const norm = (q4: number) => (q4 === 0 ? 0 : q4 / 4);
   if (c4 === 0) {

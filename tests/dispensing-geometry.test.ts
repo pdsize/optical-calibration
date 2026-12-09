@@ -19,6 +19,7 @@ test('MBS supports outward and monocular decentration and rejects impossible ED'
   assert.equal(mono.limitingEye, 'OS');
 
   assert.throws(() => calculateMinimumBlankSize({ lensWidthA: 52, bridgeDbl: 18, effectiveDiameterEd: 50, binocularPd: 64 }));
+  assert.throws(() => calculateMinimumBlankSize({ lensWidthA: 30, bridgeDbl: 18, lensHeightB: 40, effectiveDiameterEd: 50.4, binocularPd: 60 }));
 });
 
 test('2x2 TABO Prentice matrix captures oblique cylinder cross-prism', () => {
@@ -38,6 +39,8 @@ test('Exact quarter-diopter transposition wraps axis 90/180 and preserves high s
 
   const hi = transposeSpectacleRx(18, 3, 120);
   assert.deepEqual(hi, { sphereD: 21, cylinderD: -3, axisDeg: 30, sphericalEquivalentD: 19.5 });
+
+  assert.throws(() => transposeSpectacleRx(30, 10, 90));
 });
 
 test('Progressive vertical margin rejects FH > B and computes headroom', () => {
